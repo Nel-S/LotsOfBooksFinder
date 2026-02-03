@@ -14,8 +14,9 @@ This is code <!-- capable of finding --> attempting to find such a chest.
 ## Installation and Usage
 Download this repository by opening a terimnal of your choosing, and running `git clone https://github.com/Nel-S/LotsOfBooksFinder.git`. After you enter the newly-downloaded folder, the same terminal command is then used to apply each filter.
 ```sh
-./gradlew run --args "<filter name>"
+./gradlew run --args "<filter name> <input filepath, for all except the first filter> <output filepath>"
 ```
+If your filepaths contain spaces, wrap the filepath in single quotes. For example, `... --args "ChestSlots ./myInputList.txt './My Output List.txt'"`.
 
 Valid filter names include:
 - `TwentyBooks` or `1`: Recovers all internal java.util.Random states theoretically able to place twenty enchanted books in a chest. This can take a few hours.

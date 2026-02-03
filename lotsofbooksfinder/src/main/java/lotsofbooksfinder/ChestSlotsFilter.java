@@ -37,11 +37,14 @@ public class ChestSlotsFilter extends SubsequentFilter {
 
 	public static void main(String[] args) {
 		final ChestSlotsFilter filter;
+		if (args.length < 2) {
+			throw new RuntimeException("No input filepath provided.");
+		}
+		if (args.length < 3) {
+			throw new RuntimeException("No output filepath provided.");
+		}
 		try {
-			filter = new ChestSlotsFilter(
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\TwentyBooksInternalStates.txt",
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\ChestSlotsInternalStates.txt"
-			);
+			filter = new ChestSlotsFilter(args[1], args[2]);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

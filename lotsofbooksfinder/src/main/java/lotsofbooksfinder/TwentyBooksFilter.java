@@ -20,10 +20,11 @@ public class TwentyBooksFilter extends FirstFilter {
 
 	public static void main(String[] args) {
 		final TwentyBooksFilter filter;
+		if (args.length < 2) {
+			throw new RuntimeException("No output filepath provided.");
+		}
 		try {
-			filter = new TwentyBooksFilter(
-				/*args.length > 0 ? args[0] :*/ "D:\\Folders\\seeds.txt"
-			);
+			filter = new TwentyBooksFilter(args[1]);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

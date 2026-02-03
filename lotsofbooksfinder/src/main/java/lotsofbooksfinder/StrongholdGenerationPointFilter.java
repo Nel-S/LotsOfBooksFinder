@@ -59,11 +59,14 @@ public class StrongholdGenerationPointFilter extends SubsequentFilter {
 
 	public static void main(String[] args) {
 		final StrongholdGenerationPointFilter filter;
+		if (args.length < 2) {
+			throw new RuntimeException("No input filepath provided.");
+		}
+		if (args.length < 3) {
+			throw new RuntimeException("No output filepath provided.");
+		}
 		try {
-			filter = new StrongholdGenerationPointFilter(
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\ChestSlotsInternalStates.txt",
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\StrongholdGenerationPointStructureSeeds.txt"
-			);
+			filter = new StrongholdGenerationPointFilter(args[1], args[2]);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

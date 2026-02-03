@@ -34,11 +34,14 @@ public class StrongholdDisplacementFilter extends SubsequentFilter {
 
 	public static void main(String[] args) {
 		final StrongholdDisplacementFilter filter;
+		if (args.length < 2) {
+			throw new RuntimeException("No input filepath provided.");
+		}
+		if (args.length < 3) {
+			throw new RuntimeException("No output filepath provided.");
+		}
 		try {
-			filter = new StrongholdDisplacementFilter(
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\StrongholdGenerationPointStructureSeeds.txt",
-				"C:\\Users\\nels\\Desktop\\LotsOfBooksFinder\\seedlists\\StrongholdDisplacementStructureSeeds.txt"
-			);
+			filter = new StrongholdDisplacementFilter(args[1], args[2]);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}

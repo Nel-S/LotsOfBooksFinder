@@ -20,14 +20,18 @@ public class ChestSlotsFilter extends SubsequentFilter {
 		super(inputFilepath, outputFilepath);
 	}
 
-	public boolean positionsAreUnique(long internalState) {
+	public boolean chestContainsEnoughBooks(long internalState) {
 		final Random random = new Random(internalState ^ LCG.JAVA.multiplier);
 		final HashSet<Integer> bookPositions = new HashSet<Integer>(27);
+		// Number of item rolls must be maximized
 		if (random.nextInt(4) != 3) return false;
 		for (int roll = 0; roll < 4; ++roll) {
+			// Item picked must be enchanted book
 			if (random.nextInt(44) < 42) return false;
+			// Most enchanted books possible for that roll
 			if (random.nextInt(5) != 4) return false;
 			for (int book = 0; book < 5; ++book) {
+				// Book placement in chest
 				int newBookPosition = random.nextInt(27);
 				bookPositions.add(newBookPosition);
 			}
@@ -59,7 +63,7 @@ public class ChestSlotsFilter extends SubsequentFilter {
 			} catch (Exception e) {
 				throw new RuntimeException("File line \"" + entry + "\" could not be interpreted as a long.");
 			}
-			if (!filter.positionsAreUnique(internalState)) return;
+			if (!filter.chestContainsEnoughBooks(internalState)) return;
 			
 			filter.write(internalState + "\n");
 			System.out.println(internalState);

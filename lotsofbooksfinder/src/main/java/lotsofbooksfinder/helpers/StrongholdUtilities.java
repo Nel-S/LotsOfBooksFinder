@@ -15,7 +15,7 @@ public class StrongholdUtilities {
 	public static final int MAX_STRONGHOLD_BLOCK_RADIUS = 112;
 
 	// WARNING: This only works when the displacements are multiples of 16.
-	public static final int MAX_STRONGHOLD_DISPLACEMENT = StrongholdUtilities.MAX_STRONGHOLD_GENERATION_POINT_BLOCK_DISPLACEMENT/16 + StrongholdUtilities.MAX_STRONGHOLD_BLOCK_RADIUS/16;
+	public static final int MAX_STRONGHOLD_CHUNK_DISPLACEMENT = StrongholdUtilities.MAX_STRONGHOLD_GENERATION_POINT_BLOCK_DISPLACEMENT/16 + StrongholdUtilities.MAX_STRONGHOLD_BLOCK_RADIUS/16;
 
 	public static Pair<Integer, Integer> getFirstStrongholdFirstStageGenerationPointChunk(long structureSeed) {
 		final Random random = new Random(structureSeed);

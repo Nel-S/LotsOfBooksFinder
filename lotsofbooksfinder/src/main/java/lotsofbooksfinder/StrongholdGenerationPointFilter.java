@@ -4,6 +4,8 @@
 package lotsofbooksfinder;
 
 import java.io.IOException;
+import java.io.OutputStream;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.IntStream;
@@ -11,7 +13,13 @@ import java.util.stream.Stream;
 
 import com.seedfinding.latticg.util.LCG;
 import com.seedfinding.latticg.util.Pair;
+import com.seedfinding.mcbiome.source.OverworldBiomeSource;
+import com.seedfinding.mccore.state.Dimension;
+import com.seedfinding.mccore.util.block.BlockBox;
 import com.seedfinding.mccore.version.MCVersion;
+import com.seedfinding.mcfeature.structure.Stronghold;
+import com.seedfinding.mcfeature.structure.generator.piece.stronghold.Library;
+import com.seedfinding.mcfeature.structure.generator.structure.StrongholdGenerator;
 import com.seedfinding.mcreversal.ChunkRandomReverser;
 
 import lotsofbooksfinder.abstractfilter.SubsequentFilter;
@@ -27,34 +35,58 @@ public class StrongholdGenerationPointFilter extends SubsequentFilter {
 	}
 
 	public ArrayList<Pair<Integer, Integer>> getViableChestCoordinates() {
-		ArrayList<Pair<Integer, Integer>> coordinatesList = new ArrayList<Pair<Integer, Integer>>(24000);
+		final ArrayList<Pair<Integer, Integer>> coordinatesList = new ArrayList<Pair<Integer, Integer>>(24000);
 
-		int minimumXChunk = -StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE - StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT;
-		int maximumXChunk = StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE + StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT;
+		// Range of possible 1:16 x-coordinates
+		int minimumXChunk = -StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE - StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT;
+		int maximumXChunk = StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE + StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT;
 		for (int chunkX = minimumXChunk; chunkX <= maximumXChunk; ++chunkX) {
 			int offsetXChunkForMin = Math.min(
-				Math.abs(chunkX) + StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT,
+				Math.abs(chunkX) + StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT,
 				StrongholdUtilities.MIN_STRONGHOLD_CHUNK_MAGNITUDE
 			);
 			int offsetXChunkForMax = Math.min(
 				Math.max(
-					Math.abs(chunkX) - StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT,
+					Math.abs(chunkX) - StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT,
 					0
 				), StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE
 			);
-			double minimumZChunkPreDisplacement = Math.sqrt(StrongholdUtilities.MIN_STRONGHOLD_CHUNK_MAGNITUDE*StrongholdUtilities.MIN_STRONGHOLD_CHUNK_MAGNITUDE - offsetXChunkForMin*offsetXChunkForMin);
-			double maximumZChunkPreDisplacement = Math.sqrt(StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE*StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE - offsetXChunkForMax*offsetXChunkForMax);
-			for (int chunkZ = Math.max((int)Math.round(minimumZChunkPreDisplacement) - StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT, 0); chunkZ <= Math.round(maximumZChunkPreDisplacement) + StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT; ++chunkZ) coordinatesList.add(new Pair<Integer, Integer>(chunkX, chunkZ));
-			for (int chunkZ = Math.min((int)Math.round(-minimumZChunkPreDisplacement) + StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT, -1); chunkZ <= Math.round(-maximumZChunkPreDisplacement) - StrongholdUtilities.MAX_STRONGHOLD_DISPLACEMENT; --chunkZ) coordinatesList.add(new Pair<Integer, Integer>(chunkX, chunkZ));
+			// Range of possible 1:16 z-coordinates for the current x-coordinate
+			double minimumZChunkPreDisplacement = Math.sqrt(
+				StrongholdUtilities.MIN_STRONGHOLD_CHUNK_MAGNITUDE*StrongholdUtilities.MIN_STRONGHOLD_CHUNK_MAGNITUDE - offsetXChunkForMin*offsetXChunkForMin
+			);
+			double maximumZChunkPreDisplacement = Math.sqrt(
+				StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE*StrongholdUtilities.MAX_STRONGHOLD_CHUNK_MAGNITUDE - offsetXChunkForMax*offsetXChunkForMax
+			);
+			for (
+				int chunkZ = Math.max(
+					(int)Math.round(minimumZChunkPreDisplacement) - StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT,
+					0
+				);
+				chunkZ <= Math.round(maximumZChunkPreDisplacement) + StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT;
+				++chunkZ
+			) coordinatesList.add(new Pair<Integer, Integer>(chunkX, chunkZ));
+			for (
+				int chunkZ = Math.min(
+					(int)Math.round(-minimumZChunkPreDisplacement) + StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT,
+					-1
+				);
+				chunkZ <= Math.round(-maximumZChunkPreDisplacement) - StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT;
+				--chunkZ
+			) coordinatesList.add(new Pair<Integer, Integer>(chunkX, chunkZ));
 		}
 
+		// Sort to maximize [...]
 		coordinatesList.sort(new ChestCoordinateComparator());
 		return coordinatesList;
 	}
 
 	public boolean firstStrongholdGenerationPointIsCloseEnough(final Pair<Integer, Integer> strongholdGenerationPointChunk, Pair<Integer, Integer> chestChunk) {
-		return Math.abs(chestChunk.getFirst() - strongholdGenerationPointChunk.getFirst()) <= StrongholdUtilities.MAX_STRONGHOLD_GENERATION_POINT_BLOCK_DISPLACEMENT + StrongholdUtilities.MAX_STRONGHOLD_BLOCK_RADIUS
-		&& Math.abs(chestChunk.getSecond() - strongholdGenerationPointChunk.getSecond()) <= StrongholdUtilities.MAX_STRONGHOLD_GENERATION_POINT_BLOCK_DISPLACEMENT + StrongholdUtilities.MAX_STRONGHOLD_BLOCK_RADIUS;
+		return (
+			Math.abs(chestChunk.getFirst() - strongholdGenerationPointChunk.getFirst()) <= StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT
+		) && (
+			Math.abs(chestChunk.getSecond() - strongholdGenerationPointChunk.getSecond()) <= StrongholdUtilities.MAX_STRONGHOLD_CHUNK_DISPLACEMENT
+		);
 	}
 
 	public static void main(String[] args) {
@@ -72,11 +104,14 @@ public class StrongholdGenerationPointFilter extends SubsequentFilter {
 		}
 
 		final ArrayList<Pair<Integer, Integer>> chestCoordinates = filter.getViableChestCoordinates();
-		final LCG inverseLCG = LCG.JAVA.invert();
+		final ArrayList<Pair<Integer, Integer>> possibleChunkDisplacements = StrongholdUtilities.getPossibleDisplacementChunks();
+		final Stronghold stronghold = new Stronghold(MCVersion.v1_8_9);
 
 		final AtomicLong counter = new AtomicLong(0);
-		Stream<String> filestream = filter.read();
+		final Stream<String> filestream = filter.read();
 		if (filestream == null) throw new RuntimeException("Could not create stream for input file.");
+
+		// For each valid internal state of the chest:
 		filestream.parallel().forEach(entry -> {
 			long internalState;
 			try {
@@ -85,28 +120,71 @@ public class StrongholdGenerationPointFilter extends SubsequentFilter {
 				throw new RuntimeException("File line \"" + entry + "\" could not be interpreted as a long.");
 			}
 			
-			chestCoordinates.forEach(chestCoordinate -> {
-				long currentInternalState = internalState;
+			// For each possible chest chunk coordinate:
+			chestCoordinates.forEach(chestChunkCoordinate -> {
+				final BlockBox chestChunkBox = new BlockBox(
+					16*chestChunkCoordinate.getFirst(), 16*chestChunkCoordinate.getSecond(), 16*chestChunkCoordinate.getFirst() + 15, 16*chestChunkCoordinate.getSecond() + 15
+				);
+				// And for each possible number of steps back:
 				IntStream.range(MIN_CALLS_TO_TEST, MAX_CALLS_TO_TEST).forEach(stepsBack -> {
-					
-				});
-				for (Integer stepsBack = MIN_CALLS_TO_TEST; stepsBack < MAX_CALLS_TO_TEST; ++stepsBack) {
-					ChunkRandomReverser.reversePopulationSeed(currentInternalState, chestCoordinate.getFirst(), chestCoordinate.getSecond(), MCVersion.v1_8_9).forEach(structureSeed -> {
+					// Get the internal state said number of steps back
+					long currentInternalState = LCG.JAVA.combine(-stepsBack).nextSeed(internalState);
+					// Get the possible structure seeds for the given N-steps-back internal state and chest coordinates. Then for each of those:
+					ChunkRandomReverser.reversePopulationSeed(currentInternalState, chestChunkCoordinate.getFirst(), chestChunkCoordinate.getSecond(), MCVersion.v1_8_9).forEach(structureSeed -> {
+						// Make sure very first stronghold generation point is close enough to potentially reach chest coordinate
 						Pair<Integer, Integer> firstStrongholdGenerationPointChunk = StrongholdUtilities.getFirstStrongholdFirstStageGenerationPointChunk(structureSeed);
-						if (!filter.firstStrongholdGenerationPointIsCloseEnough(firstStrongholdGenerationPointChunk, chestCoordinate)) return;
+						if (!filter.firstStrongholdGenerationPointIsCloseEnough(firstStrongholdGenerationPointChunk, chestChunkCoordinate)) return;
 
-						String output = structureSeed + " "
-						              + firstStrongholdGenerationPointChunk.getFirst() + " "
-									  + firstStrongholdGenerationPointChunk.getSecond() + " "
-									  + internalState + " "
-									  + chestCoordinate.getFirst() + " "
-									  + chestCoordinate.getSecond() + "\n";
-						filter.write(output);
-						System.out.println(output);
-						counter.incrementAndGet();
+						// Then for each possible stronghold chunk displacement:
+						possibleChunkDisplacements.forEach(possibleChunkDisplacement -> {
+							int displacedStrongholdChunkX = possibleChunkDisplacement.getFirst() + firstStrongholdGenerationPointChunk.getFirst();
+							int displacedStrongholdChunkZ = possibleChunkDisplacement.getSecond() + firstStrongholdGenerationPointChunk.getSecond();
+
+							// Emulate the stronghold beginning at that coordinate
+							// TODO: This is currently inaccurate for 1.8.9.
+							final StrongholdGenerator strongholdGenerator = new StrongholdGenerator(MCVersion.v1_8_9);
+							PrintStream dummyStream = new PrintStream(new OutputStream() {
+								public void write(int bytes) {}
+							});
+							PrintStream originalErrorStream = System.err;
+							System.setErr(dummyStream);
+							strongholdGenerator.generate(structureSeed, Dimension.OVERWORLD, displacedStrongholdChunkX, displacedStrongholdChunkZ);
+							System.setErr(originalErrorStream);
+
+							// Make sure a library piece intersects the current chunk
+							boolean libraryInChunk = false;
+							for (Stronghold.Piece piece : strongholdGenerator.pieceList) {
+								if (
+									!piece.getBoundingBox().intersects(chestChunkBox) ||
+									piece.getClass() != Library.class
+								) continue;
+								libraryInChunk = true;
+							}
+							if (!libraryInChunk) return;
+							// TODO: Check that library chest is in correct chunk
+							// TODO: Check that correct number of advancements occur
+
+							// Check that biomes place stronghold at correct coordinate
+							for (long upperBits = 0; upperBits < 65536; ++upperBits) {
+								long worldseed = (upperBits << 48) | structureSeed;
+								final OverworldBiomeSource biomeSource = new OverworldBiomeSource(MCVersion.v1_8_9, worldseed);
+								if (!stronghold.canSpawn(displacedStrongholdChunkX, displacedStrongholdChunkZ, biomeSource)) continue;
+
+								// Print output
+								String output = worldseed + " "
+											  + stepsBack + " "
+											  + 16*displacedStrongholdChunkX + " "
+											  + 16*displacedStrongholdChunkZ + " "
+											  + internalState + " "
+											  + 16*chestChunkCoordinate.getFirst() + " "
+											  + 16*chestChunkCoordinate.getSecond();
+								filter.write(output + "\n");
+								System.out.println(output);
+								counter.incrementAndGet();
+							}
+						});
 					});
-					currentInternalState = inverseLCG.nextSeed(currentInternalState);
-				}
+				});
 			});
 		});
 		System.out.println("Filtered to " + counter.get() + " structure seeds.");

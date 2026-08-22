@@ -21,10 +21,10 @@ public class LotsOfBooksFinder {
 			case "strongholdgenerationpoint":
 				StrongholdGenerationPointFilter.main(args);
 				break;
-			case "4":
-			case "strongholddisplacement":
-				StrongholdDisplacementFilter.main(args);
-				break;
+			// case "4":
+			// case "strongholddisplacement":
+			// 	StrongholdDisplacementFilter.main(args);
+			// 	break;
 			default:
 				throw new RuntimeException("Invalid filter provided (" + args[0] + ").");
 		}

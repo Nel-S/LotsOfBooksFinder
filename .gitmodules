@@ -1,0 +1,10 @@
+[submodule "cubiomes"]
+	path = cubiomes
+	url = https://github.com/xpple/cubiomes.git
+[submodule "core"]
+	path = core
+	url = https://github.com/Nel-S/core.git
+	branch = 2.0.0
+[submodule "PopulationCrr"]
+	path = PopulationCrr
+	url = https://github.com/Gaider10/PopulationCrr.git

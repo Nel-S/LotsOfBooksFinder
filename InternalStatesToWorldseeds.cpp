@@ -25,9 +25,11 @@ const uint64_t MAX_CALLS_TO_TEST = MIN_CALLS_TO_TEST + 3000;
 const uint64_t INVERSE_LCG_MULTIPLER = 246154705703781;
 const uint64_t INVERSE_LCG_ADDEND = 107048004364969;
 
-void initializeGlobals() {}
+int initializeGlobals(void) {
+	return 0;
+}
 
-void runWorker(void *const workerIndex) {
+void runWorker(const void *const workerIndex) {
 	Pos chestChunks[24000];
 	if (!getViableChestChunks(chestChunks, sizeof(chestChunks)/sizeof(*chestChunks))) return;
 

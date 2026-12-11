@@ -5,14 +5,14 @@
 - whose enchantments would all be identical,
 - and which would be equivalent to a roll from a fully-maxed-out [enchanting table](https://minecraft.wiki/w/Enchanting_Table?oldid=3323450).
 
-This is code <!-- capable of finding --> attempting to find such a chest.
+This is **work-in-progress** code attempting to find such a chest.
 
 ## Requirements
 - A [Java installation](https://www.oracle.com/java/technologies/downloads).
 - [Git](https://git-scm.com/install).
 
 ## Installation and Usage
-Download this repository by opening a terimnal of your choosing, and running `git clone https://github.com/Nel-S/LotsOfBooksFinder.git`. After you enter the newly-downloaded folder, the same terminal command is then used to apply each filter.
+Download this repository by opening a terminal of your choosing, and running `git clone https://github.com/Nel-S/LotsOfBooksFinder.git`. After you enter the newly-downloaded folder, the same terminal command is then used to apply each filter.
 ```sh
 ./gradlew run --args "<filter name> <input filepath, for all except the first filter> <output filepath>"
 ```
